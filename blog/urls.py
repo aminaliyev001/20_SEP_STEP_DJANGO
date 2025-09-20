@@ -20,6 +20,6 @@ urlpatterns = [
 
     path('post/<int:pk>',views.post_detail_by_pk,name='post_detail'),
     path('post/<slug:slug>', views.post_detail_by_slug, name='post_detail'),
-
+    path('categories/new/', views.category_create, name='category_create'),
     path('search/',views.post_search,name='post_search'),
 ]

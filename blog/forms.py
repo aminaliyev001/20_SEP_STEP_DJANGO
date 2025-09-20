@@ -1,15 +1,16 @@
 from django import forms
-from .models import Post
+from .models import Post,Category
 
 class PostForm(forms.ModelForm):
 
     class Meta:
         model = Post
-        fields=['title','content','author']
+        fields=['title','content','author','category']
         widgets = {
             'title': forms.TextInput(attrs={'class':'form-control','placeholder':'Title'}),
             'content': forms.Textarea(attrs={'class':'form-control',"rows":8,'placeholder':'Content'}),
             'author': forms.TextInput(attrs={'class':'form-control','placeholder':'Author'}),
+            'category': forms.Select(attrs={'class':'form-control'}),
         }
 
     def clean_title(self):
@@ -23,3 +24,8 @@ class PostForm(forms.ModelForm):
         if len(content)<3:
             raise forms.ValidationError("Content must be at least 3 characters long")
         return content
+
+class CategoryForm(forms.ModelForm):
+    class Meta:
+        model = Category
+        fields = ["title"]

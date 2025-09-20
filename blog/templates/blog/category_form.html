@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>New Category</title></head>
+<body>
+  <h1>New Category</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Create</button>
+    <a href="{% url 'blog:post_list' %}">Back</a>
+  </form>
+</body>
+</html>

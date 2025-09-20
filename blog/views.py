@@ -5,8 +5,8 @@ from django.urls import reverse
 from django.contrib import messages
 from django.core.paginator import Paginator
 
-from .models import Post
-from .forms import PostForm
+from .models import Post,Category
+from .forms import PostForm, CategoryForm
 
 # from .data import Post
 #
@@ -85,22 +85,30 @@ from .forms import PostForm
 from django.db.models import Q
 
 def post_list(request):
-    q=(request.GET.get('q') or "").strip()
-    qs=Post.objects.all()
+    q = (request.GET.get('q') or "").strip()
+    selected_cat = (request.GET.get('category') or "").strip()
+
+    qs = Post.objects.select_related("category").all()
+
     if q:
-        qs=qs.filter(
-            Q(title__icontains=q) | Q(content__icontains=q)
-        ).distinct()
+        qs = qs.filter(Q(title__icontains=q) | Q(content__icontains=q))
+
+    if selected_cat:
+        qs = qs.filter(category__title__iexact=selected_cat)
 
     paginator = Paginator(qs, 5)
     page_number = request.GET.get('page') or 1
-    page_obj=paginator.get_page(page_number)
+    page_obj = paginator.get_page(page_number)
+
+    categories = Category.objects.order_by("title")
 
     return render(request, 'blog/post_list.html', {
-        'page_obj':page_obj,
-        'posts':page_obj.object_list,
-        "q":q
-        })
+        'page_obj': page_obj,
+        'posts': page_obj.object_list,
+        'q': q,
+        'categories': categories,
+        'selected_cat': selected_cat,
+    })
 
 def post_search(request):
     return post_list(request)
@@ -151,3 +159,13 @@ def post_delete(request, pk:int):
     messages.success(request, "Post deleted successfully")
     return redirect('blog:post_list')
 
+def category_create(request):
+    if request.method == "POST":
+        form = CategoryForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Category created")
+            return redirect('blog:post_list')
+    else:
+        form = CategoryForm()
+    return render(request, 'blog/category_form.html', {'form': form})

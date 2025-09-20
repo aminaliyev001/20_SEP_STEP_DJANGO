@@ -5,19 +5,29 @@
 {% block content %}
     <h2>All Posts</h2>
 
+    <form method="get" style="margin-bottom:16px">
+        <input type="text" name="q" placeholder="Search title/content" value="{{ q|default:'' }}">
+        
+        <input name="category" list="categories" placeholder="Category" value="{{ selected_cat|default:'' }}">
+        <datalist id="categories">
+            {% for c in categories %}
+                <option value="{{ c.title }}"></option>
+            {% endfor %}
+        </datalist>
+
+        <button type="submit">Filter</button>
+        <a href="{% url 'blog:post_list' %}">Reset</a>
+        <a href="{% url 'blog:category_create' %}">+ New Category</a>
+    </form>
+
     {% if posts %}
         <table>
             <thead>
             <tr>
-                <th>
-                    Header
-                </th>
-                <th>
-                    Author
-                </th>
-                <th>
-                    Date
-                </th>
+                <th>Header</th>
+                <th>Author</th>
+                <th>Category</th>  
+                <th>Date</th>
             </tr>
             </thead>
             <tbody>
@@ -27,13 +37,13 @@
                         <a href="{% url 'blog:post_detail' p.slug %}">{{ p.title }}</a>
                         <span class="muted">{{ p.content|truncatechars:80 }}</span>
                     </td>
-                    <td>
-                        {{ p.author }}
-                    </td>
+                    <td>{{ p.author }}</td>
+                    <td>{{ p.category.title }}</td> 
                     <td>
                         {{ p.created_at|date:"Y-m-d H:i" }}
-                        {% if p.updated_at %} <br>
-                            <span class="muted"> upd: {{ p.updated_at|date:"Y-m-d H:i" }}  </span> {% endif %}
+                        {% if p.updated_at %}
+                            <br><span class="muted">upd: {{ p.updated_at|date:"Y-m-d H:i" }}</span>
+                        {% endif %}
                     </td>
                 </tr>
             {% endfor %}
@@ -42,16 +52,16 @@
 
         <div style="margin-top:12px">
             {% if page_obj.has_previous %}
-                <a class="btn" href="?q={{ q }}&page={{ page_obj.previous_page_number }}">Previous</a>
+                <a class="btn" href="?q={{ q }}&category={{ selected_cat }}&page={{ page_obj.previous_page_number }}">Previous</a>
             {% endif %}
             <span class="muted">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
             {% if page_obj.has_next %}
-                <a class="btn" href="?q={{ q }}&page={{ page_obj.next_page_number }}">Next</a>
+                <a class="btn" href="?q={{ q }}&category={{ selected_cat }}&page={{ page_obj.next_page_number }}">Next</a>
             {% endif %}
         </div>
 
     {% else %}
-        <p class="muted">No post exist</p>
+        <p class="muted">No post exists</p>
     {% endif %}
 
 {% endblock %}
